@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher CRUD App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f6f8;
+            padding: 30px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            width: 80%;
+            margin: auto;
+            border-radius: 6px;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Teacher Management CRUD</h2>
+
+    <input type="number" id="id" placeholder="Teacher ID (update)">
+    <input type="text" id="teacherName" placeholder="Teacher Name">
+    <input type="text" id="subject" placeholder="Subject">
+
+    <br>
+    <button onclick="addTeacher()">Add</button>
+    <button onclick="updateTeacher()">Update</button>
+
+    <br><br>
+    <input type="number" id="deleteId" placeholder="Teacher ID">
+    <button onclick="deleteTeacher()">Delete</button>
+
+    <br><br>
+    <button onclick="getTeachers()">Load Teachers</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Teacher Name</th>
+            <th>Subject</th>
+        </tr>
+        </thead>
+        <tbody id="teacherTable"></tbody>
+    </table>
+
+</div>
+
+<script>
+    const baseUrl = "http://localhost:8092/teachers";
+
+    function getTeachers() {
+        fetch(baseUrl)
+            .then(res => res.json())
+            .then(data => {
+                let rows = "";
+                data.forEach(t => {
+                    rows += `<tr>
+                    <td>${t.id}</td>
+                    <td>${t.teacherName}</td>
+                    <td>${t.subject}</td>
+                </tr>`;
+                });
+                document.getElementById("teacherTable").innerHTML = rows;
+            });
+    }
+
+    function addTeacher() {
+        fetch(baseUrl, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("teacherName").value,
+                subject: document.getElementById("subject").value
+            })
+        }).then(getTeachers);
+    }
+
+    function updateTeacher() {
+        const id = document.getElementById("id").value;
+        fetch(`${baseUrl}/${id}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("teacherName").value,
+                subject: document.getElementById("subject").value
+            })
+        }).then(getTeachers);
+    }
+
+    function deleteTeacher() {
+        const id = document.getElementById("deleteId").value;
+        fetch(`${baseUrl}/${id}`, { method: "DELETE" })
+            .then(getTeachers);
+    }
+</script>
+
+</body>
+</html>
